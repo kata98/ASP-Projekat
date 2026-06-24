@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+*.db
+*.db-shm
+*.db-wal
+ASPBlog/ASPBlog.Api/wwwroot/images/*.jpg
+ASPBlog/ASPBlog.Api/wwwroot/images/*.jpeg
+ASPBlog/ASPBlog.Api/wwwroot/images/*.png
+.vs/
+*.user
+.DS_Store
+SESSION_CONTEXT.md
