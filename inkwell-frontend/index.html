@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inkwell — ASP.NET Blog</title>
+
+  <!-- Tailwind CSS (Play CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper:  '#faf7f2',
+            card:   '#ffffff',
+            ink:    '#1c1917',
+            muted:  '#78716c',
+            line:   '#e7e2da',
+            accent: { DEFAULT: '#b45309', soft: '#fef3c7', ring: '#f59e0b' },
+          },
+          fontFamily: {
+            serif: ['Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+            sans:  ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(28,25,23,.04), 0 8px 24px -12px rgba(28,25,23,.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    /* prose-ish body text for single post */
+    .post-body { line-height: 1.8; }
+    .post-body p { margin-bottom: 1rem; }
+    /* tiny fade for view swaps */
+    @keyframes fadein { from { opacity: 0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+    .view-enter { animation: fadein .25s ease both; }
+    /* star widget */
+    .star { cursor: pointer; transition: transform .08s ease, color .08s ease; }
+    .star:hover { transform: scale(1.12); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans min-h-screen flex flex-col">
+
+  <!-- ============================ NAVBAR ============================ -->
+  <header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
+    <nav class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+      <a href="#/feed" class="group flex items-center gap-2 font-serif text-2xl font-bold tracking-tight">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-ink text-paper">I</span>
+        <span>Inkwell</span>
+      </a>
+
+      <div class="ml-auto flex items-center gap-1 text-sm">
+        <a href="#/feed" class="rounded-md px-3 py-2 font-medium text-muted hover:bg-line/60 hover:text-ink">Feed</a>
+
+        <!-- Logged-in only -->
+        <a href="#/create" data-auth="staff" class="rounded-md px-3 py-2 font-medium text-muted hover:bg-line/60 hover:text-ink">Write</a>
+        <a href="#/admin"  data-auth="staff" class="rounded-md px-3 py-2 font-medium text-muted hover:bg-line/60 hover:text-ink">Manage</a>
+        <a href="#/me"     data-auth="in" class="rounded-md px-3 py-2 font-medium text-muted hover:bg-line/60 hover:text-ink">Profile</a>
+
+        <!-- Logged-out only -->
+        <a href="#/login"    data-auth="out" class="rounded-md px-3 py-2 font-medium text-muted hover:bg-line/60 hover:text-ink">Log in</a>
+        <a href="#/register" data-auth="out" class="rounded-md bg-ink px-3 py-2 font-medium text-paper hover:bg-ink/90">Sign up</a>
+
+        <!-- Logged-in user chip + logout -->
+        <div data-auth="in" class="ml-1 flex items-center gap-2 border-l border-line pl-2">
+          <span id="navUser" class="hidden sm:inline text-xs font-semibold text-muted"></span>
+          <button id="logoutBtn" class="rounded-md border border-line px-3 py-2 font-medium hover:bg-line/60">Logout</button>
+        </div>
+
+        <!-- API settings -->
+        <button id="settingsBtn" title="API settings"
+          class="ml-1 grid h-9 w-9 place-items-center rounded-md text-muted hover:bg-line/60 hover:text-ink">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 3.3a1.5 1.5 0 0 1 3.4 0l.2 1a7.5 7.5 0 0 1 1.8 1l1-.4a1.5 1.5 0 0 1 1.9.7l.7 1.2a1.5 1.5 0 0 1-.4 2l-.8.6a7.5 7.5 0 0 1 0 2l.8.6a1.5 1.5 0 0 1 .4 2l-.7 1.2a1.5 1.5 0 0 1-1.9.7l-1-.4a7.5 7.5 0 0 1-1.8 1l-.2 1a1.5 1.5 0 0 1-3.4 0l-.2-1a7.5 7.5 0 0 1-1.8-1l-1 .4a1.5 1.5 0 0 1-1.9-.7l-.7-1.2a1.5 1.5 0 0 1 .4-2l.8-.6a7.5 7.5 0 0 1 0-2l-.8-.6a1.5 1.5 0 0 1-.4-2l.7-1.2a1.5 1.5 0 0 1 1.9-.7l1 .4a7.5 7.5 0 0 1 1.8-1z"/>
+            <circle cx="12" cy="12" r="2.6"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ============================ MAIN ============================ -->
+  <main id="app" class="mx-auto w-full max-w-5xl flex-1 px-4 py-8"></main>
+
+  <footer class="border-t border-line py-6 text-center text-xs text-muted">
+    Inkwell · a vanilla-JS frontend for the ASPBlog API ·
+    <span id="apiLabel" class="font-mono"></span>
+  </footer>
+
+  <!-- ============================ TOASTS ============================ -->
+  <div id="toasts" class="fixed bottom-4 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"></div>
+
+  <!-- ============================ SETTINGS MODAL ============================ -->
+  <div id="settingsModal" hidden class="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-card p-6 shadow-card">
+      <h2 class="font-serif text-xl font-bold">API settings</h2>
+      <p class="mt-1 text-sm text-muted">Point the frontend at your running backend. The default ASPBlog dev port is <code class="rounded bg-line/60 px-1">5270</code>.</p>
+      <label class="mt-4 block text-sm font-medium">API base URL</label>
+      <input id="apiInput" type="text" spellcheck="false"
+        class="mt-1 w-full rounded-lg border border-line bg-paper px-3 py-2 font-mono text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft" />
+      <p class="mt-1 text-xs text-muted">Images are loaded from this host's <code>/images/&lt;file&gt;</code>.</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="apiCancel" class="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-line/60">Cancel</button>
+        <button id="apiSave" class="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-ink/90">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
